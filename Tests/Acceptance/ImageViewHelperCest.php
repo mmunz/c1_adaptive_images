@@ -133,16 +133,19 @@ class ImageViewHelperCest extends AbstractViewHelperCest
         $I->amOnPage('/index.php?mode=ImageViewHelper&srcsetWidths=640');
         $I->expect('Default: Loaded without jsdebug, can\'t see debug output added by javascript.');
         $I->cantSeeJsDebug();
+        $I->dontSeeInSource('debugimgsizes.js');
 
         $I->flushCache();
         $I->amOnPage('/index.php?mode=ImageViewHelper&srcsetWidths=640&jsdebug=0');
         $I->expect('jsdebug disabled, can\'t see debug output added by javascript.');
         $I->cantSeeJsDebug();
+        $I->dontSeeInSource('debugimgsizes.js');
 
         $I->flushCache();
         $I->amOnPage('/index.php?mode=ImageViewHelper&jsdebug=1&srcsetWidths=640');
         $I->expect('can see debug output added by javascript');
         $I->seeJsDebug();
+        $I->seeInSource('debugimgsizes.js');
     }
 
     public function canSeeUpscaledImageWhenUpscaleIsEnabled(AcceptanceTester $I)

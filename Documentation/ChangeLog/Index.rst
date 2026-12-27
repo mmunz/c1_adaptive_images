@@ -17,6 +17,9 @@ v2.0.1
 - ``ai:image`` and ``ai:picture``: ``sizes`` in ``additionalAttributes`` is no longer overwritten with ``100vw``
   if the argument ``sizes`` is not given
 - ``ai:getSrcset``: use the real width of the generated images and list every width only once
+- Load ``debugimgsizes.js`` only if ``jsdebug`` is enabled for an image, see issue #31. The ViewHelpers include the
+  script now, the TypoScript constant ``plugin.tx_c1_adaptive_images.settings.assets.js.debugimgsizes`` was removed
+- Note: if ``fileExtension`` is used, the srcset candidates are generated once in the new format after the update
 - The deprecated settings ``srcsetWidthsMobile`` and ``srcsetWidthsDesktop`` will be removed with v3.0.0
 
 v2.0.0

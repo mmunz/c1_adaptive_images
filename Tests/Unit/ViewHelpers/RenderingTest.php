@@ -16,8 +16,10 @@ use C1\AdaptiveImages\ViewHelpers\PictureViewHelper;
 use C1\AdaptiveImages\ViewHelpers\RatioBoxViewHelper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Page\AssetCollector;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\FileInterface;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Service\ImageService;
 use TYPO3Fluid\Fluid\Core\Rendering\RenderingContext;
 use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface;
@@ -175,6 +177,28 @@ class RenderingTest extends AbstractViewHelperTestCase
                 'additionalAttributes' => ['sizes' => '50vw'],
             ])
         );
+    }
+
+    #[Test]
+    #[DataProvider('imageViewHelpersProvider')]
+    public function debugScriptIsOnlyIncludedWithJsdebug(string $className): void
+    {
+        $assetCollector = new AssetCollector();
+        GeneralUtility::setSingletonInstance(AssetCollector::class, $assetCollector);
+
+        self::assertStringNotContainsString(
+            'data-img-debug',
+            $this->renderImage($className, ['image' => $this->file, 'jsdebug' => false])
+        );
+        self::assertSame([], $assetCollector->getJavaScripts());
+
+        self::assertStringContainsString(
+            'data-img-debug="1"',
+            $this->renderImage($className, ['image' => $this->file, 'jsdebug' => true])
+        );
+        self::assertCount(1, $assetCollector->getJavaScripts());
+
+        GeneralUtility::purgeInstances();
     }
 
     #[Test]

@@ -30,10 +30,6 @@ plugin.tx_c1_adaptive_images {
         }
 
         assets {
-            js {
-                debugimgsizes = EXT:c1_adaptive_images/Resources/Public/JavaScript/debugimgsizes.js
-            }
-
             css {
                 lazysizes = EXT:c1_adaptive_images/Resources/Public/Stylesheets/c1-adaptive-images.css
             }

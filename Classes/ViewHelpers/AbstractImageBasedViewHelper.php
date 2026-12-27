@@ -9,6 +9,7 @@ use C1\AdaptiveImages\Utility\RatioBoxUtility;
 use InvalidArgumentException;
 use RuntimeException;
 use TYPO3\CMS\Core\Imaging\ImageManipulation\CropVariantCollection;
+use TYPO3\CMS\Core\Page\AssetCollector;
 use TYPO3\CMS\Core\Resource\Exception\ResourceDoesNotExistException;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Service\ImageService;
@@ -230,6 +231,10 @@ abstract class AbstractImageBasedViewHelper extends AbstractTagBasedViewHelper
             $jsdebug = $this->arguments['jsdebug'];
             if ($jsdebug === true || $jsdebug === 'true' || $jsdebug === 1 || $jsdebug === '1') {
                 $data['img-debug'] = 1;
+                GeneralUtility::makeInstance(AssetCollector::class)->addJavaScript(
+                    'c1_adaptive_images_debugimgsizes',
+                    'EXT:c1_adaptive_images/Resources/Public/JavaScript/debugimgsizes.js'
+                );
             }
         }
         $this->arguments['data'] = $data;

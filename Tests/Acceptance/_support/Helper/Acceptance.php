@@ -92,7 +92,17 @@ class Acceptance extends Module
      */
     public function getCurrentImage($index = 0)
     {
-        $img = $this->webdriver->executeJS("var img=document.querySelectorAll('img')[" . $index . '];return getImageDimensions(img)');
+        $img = $this->webdriver->executeJS(
+            "var img = document.querySelectorAll('img')[" . $index . '];
+            var loaded = new Image();
+            loaded.src = img.currentSrc || img.src;
+            return {
+                src: loaded.src,
+                width: loaded.width,
+                height: loaded.height,
+                ratio: (loaded.height / loaded.width * 100).toFixed(2)
+            };'
+        );
         return $img;
     }
 
