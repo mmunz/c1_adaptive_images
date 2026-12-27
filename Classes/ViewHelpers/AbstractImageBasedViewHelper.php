@@ -99,9 +99,8 @@ abstract class AbstractImageBasedViewHelper extends AbstractTagBasedViewHelper
         $this->registerArgument(
             'sizes',
             'string',
-            'sizes attribute for the img tag. Takes precedence over additionalAttributes["sizes"] if both are given.',
-            false,
-            '100vw'
+            'sizes attribute for the img tag. Takes precedence over additionalAttributes["sizes"] if both are given. Default: 100vw',
+            false
         );
         $this->registerArgument(
             'placeholderInline',
@@ -123,11 +122,58 @@ abstract class AbstractImageBasedViewHelper extends AbstractTagBasedViewHelper
     public function initialize(): void
     {
         parent::initialize();
+        $this->checkImageArguments();
+        $this->resolveImage();
         // Apply declared tag attributes to the tag (replaces registerTagAttribute() removed in Fluid v5)
         foreach (['alt', 'ismap', 'longdesc', 'usemap', 'loading', 'decoding'] as $attr) {
             if ($this->hasArgument($attr) && $this->arguments[$attr] !== null) {
                 $this->tag->addAttribute($attr, $this->arguments[$attr]);
             }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    protected function checkImageArguments(): void
+    {
+        $src = (string)$this->arguments['src'];
+        if (($src === '' && $this->arguments['image'] === null) || ($src !== '' && $this->arguments['image'] !== null)) {
+            throw new Exception('You must either specify a string src or a File object.', 1382284106);
+        }
+
+        if ((string)$this->arguments['fileExtension'] && !GeneralUtility::inList($GLOBALS['TYPO3_CONF_VARS']['GFX']['imagefile_ext'], (string)$this->arguments['fileExtension'])) {
+            throw new Exception('The extension ' . $this->arguments['fileExtension'] . ' is not specified in $GLOBALS[\'TYPO3_CONF_VARS\'][\'GFX\'][\'imagefile_ext\'] as a valid image file extension and can not be processed.', 1618989190);
+        }
+    }
+
+    /**
+     * Replace the arguments src and image with the resolved FAL object, so that everything that needs the image
+     * (srcset candidates, placeholder, ratio box) works for both arguments.
+     *
+     * @throws Exception
+     */
+    protected function resolveImage(): void
+    {
+        try {
+            $this->arguments['image'] = $this->imageService->getImage(
+                (string)$this->arguments['src'],
+                $this->arguments['image'],
+                (bool)$this->arguments['treatIdAsReference']
+            );
+            $this->arguments['src'] = '';
+        } catch (ResourceDoesNotExistException $e) {
+            // thrown if file does not exist
+            throw new Exception($e->getMessage(), 1509741911, $e);
+        } catch (UnexpectedValueException $e) {
+            // thrown if a file has been replaced with a folder
+            throw new Exception($e->getMessage(), 1509741912, $e);
+        } catch (RuntimeException $e) {
+            // RuntimeException thrown if a file is outside of a storage
+            throw new Exception($e->getMessage(), 1509741913, $e);
+        } catch (InvalidArgumentException $e) {
+            // thrown if file storage does not exist
+            throw new Exception($e->getMessage(), 1509741914, $e);
         }
     }
 
@@ -220,7 +266,7 @@ abstract class AbstractImageBasedViewHelper extends AbstractTagBasedViewHelper
             $additionalAttributes = $extraAdditionalAttributes;
         }
 
-        // argument sizes always overwrites $additionalAttributes['sizes']
+        // argument sizes overwrites $additionalAttributes['sizes'] if it is given
         if ($this->hasArgument('sizes')) {
             $additionalAttributes['sizes'] = $this->arguments['sizes'];
         }
@@ -247,17 +293,10 @@ abstract class AbstractImageBasedViewHelper extends AbstractTagBasedViewHelper
      */
     public function render(): string
     {
-        $src = (string)$this->arguments['src'];
-        if (($src === '' && $this->arguments['image'] === null) || ($src !== '' && $this->arguments['image'] !== null)) {
-            throw new Exception('You must either specify a string src or a File object.', 1382284106);
-        }
-
-        if ((string)$this->arguments['fileExtension'] && !GeneralUtility::inList($GLOBALS['TYPO3_CONF_VARS']['GFX']['imagefile_ext'], (string)$this->arguments['fileExtension'])) {
-            throw new Exception('The extension ' . $this->arguments['fileExtension'] . ' is not specified in $GLOBALS[\'TYPO3_CONF_VARS\'][\'GFX\'][\'imagefile_ext\'] as a valid image file extension and can not be processed.', 1618989190);
-        }
+        $this->checkImageArguments();
 
         try {
-            $image = $this->imageService->getImage($src, $this->arguments['image'], (bool)$this->arguments['treatIdAsReference']);
+            $image = $this->imageService->getImage((string)$this->arguments['src'], $this->arguments['image'], (bool)$this->arguments['treatIdAsReference']);
             $cropString = $this->arguments['crop'];
             if ($cropString === null && $image->hasProperty('crop') && $image->getProperty('crop')) {
                 $cropString = $image->getProperty('crop');

@@ -35,7 +35,7 @@ class PictureViewHelper extends AbstractImageBasedViewHelper
             'array',
             'media queries to use for the different cropVariants',
             false,
-            [['default' => '']]
+            []
         );
     }
 
@@ -61,6 +61,8 @@ class PictureViewHelper extends AbstractImageBasedViewHelper
         $this->imageUtility->init(
             [
                 'debug' => $this->arguments['debug'],
+                'fileExtension' => $this->arguments['fileExtension'],
+                'absolute' => $this->arguments['absolute'],
                 'cropVariants' => $cropVariantsMerged
             ]
         );
@@ -126,7 +128,7 @@ class PictureViewHelper extends AbstractImageBasedViewHelper
     {
         $content = '';
         foreach ($sources as $key => $config) {
-            $content .= $this->buildSourceTag($config['media'], $config['srcset'], $key);
+            $content .= $this->buildSourceTag($config['media'] ?? '', $config['srcset'], $key);
         }
         $content .= $imgTag;
         $tagBuilder = new TagBuilder('picture');

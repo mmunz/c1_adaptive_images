@@ -49,7 +49,7 @@ class RatioBoxViewHelper extends AbstractTagBasedViewHelper
             'array',
             'media queries to use for the different cropVariants',
             false,
-            [['default' => '']]
+            ['default' => '']
         );
     }
 

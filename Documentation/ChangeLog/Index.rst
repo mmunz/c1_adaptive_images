@@ -11,6 +11,13 @@ v2.0.1
 
 - Move the ``typo3/minimal`` metapackage to ``require-dev``. As a regular requirement
   it prevented the extension from being activated in TYPO3 v14 classic (non-Composer) mode
+- Fix exceptions when ``ai:picture`` is used without ``sources``, or ``ai:ratioBox`` without ``mediaQueries``
+- Fix exception when ``ai:image`` or ``ai:picture`` is used with ``src`` instead of ``image``
+- ``ai:image`` and ``ai:picture``: respect ``fileExtension`` and ``absolute`` for srcset candidates too
+- ``ai:image`` and ``ai:picture``: ``sizes`` in ``additionalAttributes`` is no longer overwritten with ``100vw``
+  if the argument ``sizes`` is not given
+- ``ai:getSrcset``: use the real width of the generated images and list every width only once
+- The deprecated settings ``srcsetWidthsMobile`` and ``srcsetWidthsDesktop`` will be removed with v3.0.0
 
 v2.0.0
 ------

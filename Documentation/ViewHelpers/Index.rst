@@ -51,7 +51,7 @@ argument           required    Default                     Description
 lazy               no          false                       lazy load images and auto-sizes with lazysizes.js
 debug              no          false                       Add debug output (width, height, ratio) to the generated images using IM/GM
 jsdebug            no          false                       Add debug output (width, height, ratio) near the image using javascript
-srcsetWidths       no          [320,640,1024,1440,1920]    create srcset candidates with these widths
+srcsetWidths       no          360,768,1024,1920           create srcset candidates with these widths
 cropVariant        no          default                     select a cropping variant, in case multiple croppings have been
                                                            specified or stored in FileReference
 sizes              no          100vw                       sizes attribute for the img tag.
@@ -108,14 +108,14 @@ argument           required    Default                     Description
 lazy               no          false                       lazy load images and auto-sizes with lazysizes.js
 debug              no          false                       Add debug output (width, height, ratio) to the generated images using IM/GM
 jsdebug            no          false                       Add debug output (width, height, ratio) near the image using javascript
-srcsetWidths       no          [320,640,1024,1440,1920]    create srcset candidates with these widths
+srcsetWidths       no          360,768,1024,1920           create srcset candidates with these widths
 cropVariant        no          default                     select a cropping variant, in case multiple croppings have been
                                                            specified or stored in FileReference
 sizes              no          100vw                       sizes attribute for the img tag.
                                                            Takes precedence over additionalAttributes["sizes"] if both are given.
 placeholderInline  no          true                        Include placeholder inline in HTML (base64 encoded)
 ratiobox           no          false                       The image is wrapped in a ratio box if true.
-sources            no          [['default' => '']]         Array of arrays containing candidates for source tags
+sources            no          []                          Array of arrays containing candidates for source tags
 ================== =========== =========================== ===============================================================
 
 Examples
@@ -253,7 +253,7 @@ Arguments
 argument        required    Default                     Description
 =============== =========== =========================== ===============================================================
 file            yes                                     FileReference to use
-mediaQueries    no          [['default' => '']]         Array of arrays containing ratio and media for cropVariants
+mediaQueries    no          ['default' => '']           Array with cropVariants as keys and media queries as values
 =============== =========== =========================== ===============================================================
 
 Examples

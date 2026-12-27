@@ -90,7 +90,7 @@ class ImageUtility
             );
         }
 
-        $url = $this->imageService->getImageUri($processedImage);
+        $url = $this->imageService->getImageUri($processedImage, (bool)($this->options['absolute'] ?? false));
 
         return [
             'url' => $url,
@@ -117,6 +117,9 @@ class ImageUtility
             'height' => $this->options['height'] ?? null,
             'crop' => $this->cropVariantUtility->getCropAreaForVariant($key)
         ];
+        if (!empty($this->options['fileExtension'])) {
+            $defaultProcessConfiguration['fileExtension'] = $this->options['fileExtension'];
+        }
 
         foreach ($srcWidths as $width) {
             $localProcessingConfiguration = $defaultProcessConfiguration;

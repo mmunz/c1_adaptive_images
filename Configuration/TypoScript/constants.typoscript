@@ -15,11 +15,11 @@ plugin.tx_c1_adaptive_images {
         srcsetWidths = 360,768,1024,1440,1920
 
         # comma seperated list of default srcset candidates for mobile
-        # Deprecated, will be removed with v2.0.0
+        # Deprecated, will be removed with v3.0.0
         srcsetWidthsMobile = 240,360,480,768
 
         # comma seperated list of default srcset candidates for desktop
-        # Deprecated, will be removed with v2.0.0
+        # Deprecated, will be removed with v3.0.0
         srcsetWidthsDesktop = 1024,1280,1440,1680,1920
 
 

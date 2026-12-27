@@ -38,6 +38,8 @@ class ImageViewHelper extends AbstractImageBasedViewHelper
         $this->imageUtility->init(
             [
                 'debug' => $this->arguments['debug'],
+                'fileExtension' => $this->arguments['fileExtension'],
+                'absolute' => $this->arguments['absolute'],
                 'cropVariants' => [
                     $this->arguments['cropVariant'] => [
                         'srcsetWidths' => $this->arguments['srcsetWidths']

@@ -33,12 +33,12 @@ settings:
   c1AdaptiveImages.srcsetWidthsMobile:
     label: 'Srcset Widths Mobile'
     category: C1AdaptiveImages.settings
-    description: 'Deprecated, will be removed with v2.0.0: Comma seperated list of default srcset candidates for mobile.'
+    description: 'Deprecated, will be removed with v3.0.0: Comma seperated list of default srcset candidates for mobile.'
     type: string
     default: 240,360,480,768
   c1AdaptiveImages.srcsetWidthsDesktop:
     label: 'Srcset Widths Desktop'
     category: C1AdaptiveImages.settings
-    description: 'Deprecated, will be removed with v2.0.0: Comma seperated list of default srcset candidates for desktop.'
+    description: 'Deprecated, will be removed with v3.0.0: Comma seperated list of default srcset candidates for desktop.'
     type: string
     default: 1024,1280,1440,1680,1920

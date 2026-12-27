@@ -90,6 +90,7 @@ class GetSrcsetViewHelper extends AbstractViewHelper
 
         foreach ($widths as $width) {
             $processingConfiguration['width'] = $width . 'm';
+            unset($processingConfiguration['additionalParameters']);
 
             /** @var \TYPO3\CMS\Core\Resource\ProcessedFile $processedImage */
             $processedImage = $this->imageService->applyProcessingInstructions($file, $processingConfiguration);
@@ -106,12 +107,19 @@ class GetSrcsetViewHelper extends AbstractViewHelper
                 $processedImage = $this->imageService->applyProcessingInstructions($file, $processingConfiguration);
             }
 
+            // The image can be smaller than requested because it is not upscaled. Use the real width and do not list the
+            // same width twice.
+            $actualWidth = (int)$processedImage->getProperty('width');
+            if (isset($srcset[$actualWidth])) {
+                continue;
+            }
+
             $imageUri = $this->imageService->getImageUri($processedImage, $this->arguments['absolute']);
 
-            $srcset[] = sprintf(
+            $srcset[$actualWidth] = sprintf(
                 '%s %dw',
                 $imageUri,
-                $width
+                $actualWidth
             );
         }
         return implode(',', $srcset);
