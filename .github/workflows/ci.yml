@@ -96,13 +96,19 @@ jobs:
         run: |
           export TYPO3_PATH_ROOT="$PWD/.Build/public"
           export TYPO3_PATH_APP="$PWD"
+          # setup-php enables the opcache JIT. Turn it off here, the webserver crashed with a segfault on PHP 8.2.
+          server=(php -d opcache.jit=disable -d opcache.jit_buffer_size=0 -S 127.0.0.1:8888 -t .Build/public/)
+          # Print a backtrace on crashes if gdb is available
+          if command -v gdb >/dev/null; then
+            server=(gdb -q -batch -return-child-result -ex run -ex "echo ### webserver stopped\n" -ex "bt 30" --args "${server[@]}")
+          fi
           # Restart the webserver if it crashes, otherwise all following acceptance tests fail with "connection refused"
           (
             while true; do
-              php -S 127.0.0.1:8888 -t .Build/public/ || echo "### webserver exited with code $?"
+              "${server[@]}" || echo "### webserver exited with code $?"
               sleep 0.2
             done
-          ) &>"$RUNNER_TEMP/webserver.log" &
+          ) &>"$RUNNER_TEMP/webserver.log" </dev/null &
           sleep 2
       - name: Start chromedriver
         run: |
@@ -129,7 +135,7 @@ jobs:
           composer tests:acceptance
       - name: Show webserver crashes
         if: always()
-        run: grep -B 10 '^###' "$RUNNER_TEMP/webserver.log" || echo "No crashes"
+        run: grep -B 10 -A 35 '^###' "$RUNNER_TEMP/webserver.log" || echo "No crashes"
       - name: Upload Codeception output
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
