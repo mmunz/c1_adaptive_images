@@ -6,6 +6,12 @@
 ChangeLog
 =========
 
+v2.0.1
+------
+
+- Move the ``typo3/minimal`` metapackage to ``require-dev``. As a regular requirement
+  it prevented the extension from being activated in TYPO3 v14 classic (non-Composer) mode
+
 v2.0.0
 ------
 

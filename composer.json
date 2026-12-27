@@ -70,7 +70,7 @@
             "web-dir": ".Build/public",
             "root-dir": ".Build/public",
             "app-dir": ".Build",
-            "version": "2.0.0",
+            "version": "2.0.1",
             "Package": {
                 "providesPackages": {}
             }
@@ -82,10 +82,10 @@
         "typo3/cms-fluid": "^13.4 || ^14.3",
         "typo3/cms-frontend": "^13.4 || ^14.3",
         "typo3/cms-backend": "^13.4 || ^14.3",
-        "typo3/cms-fluid-styled-content": "^13.4 || ^14.3",
-        "typo3/minimal": "^13.4 || ^14.3"
+        "typo3/cms-fluid-styled-content": "^13.4 || ^14.3"
     },
     "require-dev": {
+        "typo3/minimal": "^13.4 || ^14.3",
         "typo3/cms-tstemplate": "^13.4 || ^14.3",
         "typo3/cms-filelist": "^13.4 || ^14.3",
         "helhum/typo3-console": "^8.0",

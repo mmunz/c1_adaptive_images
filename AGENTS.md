@@ -27,7 +27,7 @@ This file provides basic guidance for coding agents working in this repository.
 Install dependencies targeting a specific TYPO3 version (required before running any checks or tests):
 
 ```bash
-composer require typo3/minimal:'^13.4'   # or ^14.3
+composer require --dev typo3/minimal:'^13.4'   # or ^14.3
 ```
 
 Run checks and tests:
