@@ -96,7 +96,13 @@ jobs:
         run: |
           export TYPO3_PATH_ROOT="$PWD/.Build/public"
           export TYPO3_PATH_APP="$PWD"
-          php -S 127.0.0.1:8888 -t .Build/public/ &>/dev/null &
+          # Restart the webserver if it crashes, otherwise all following acceptance tests fail with "connection refused"
+          (
+            while true; do
+              php -S 127.0.0.1:8888 -t .Build/public/ || echo "### webserver exited with code $?"
+              sleep 0.2
+            done
+          ) &>"$RUNNER_TEMP/webserver.log" &
           sleep 2
       - name: Start chromedriver
         run: |
@@ -121,6 +127,9 @@ jobs:
           export TYPO3_PATH_APP="$PWD"
           export typo3DatabaseDriver="pdo_sqlite"
           composer tests:acceptance
+      - name: Show webserver crashes
+        if: always()
+        run: grep -B 10 '^###' "$RUNNER_TEMP/webserver.log" || echo "No crashes"
       - name: Upload Codeception output
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
