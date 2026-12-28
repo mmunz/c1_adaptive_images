@@ -233,4 +233,22 @@ class RenderingTest extends AbstractViewHelperTestCase
             )
         );
     }
+
+    #[Test]
+    public function getSrcsetUsesRequestedWidthsIfTheRealWidthIsUnknown(): void
+    {
+        $imageService = $this->createMock(ImageService::class);
+        $imageService->method('applyProcessingInstructions')->willReturn(
+            $this->mockProcessedFileObject(['width' => null, 'height' => null])
+        );
+        $imageService->method('getImageUri')->willReturn('/image.jpg');
+
+        self::assertSame(
+            '/image.jpg 320w,/image.jpg 640w',
+            $this->render(
+                new GetSrcsetViewHelper($imageService, new MathUtility(), new DebugUtility()),
+                ['file' => $this->file, 'widths' => '320,640']
+            )
+        );
+    }
 }

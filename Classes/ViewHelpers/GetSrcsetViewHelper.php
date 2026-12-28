@@ -108,8 +108,8 @@ class GetSrcsetViewHelper extends AbstractViewHelper
             }
 
             // The image can be smaller than requested because it is not upscaled. Use the real width and do not list the
-            // same width twice.
-            $actualWidth = (int)$processedImage->getProperty('width');
+            // same width twice. Fall back to the requested width if the real one is unknown (missing metadata).
+            $actualWidth = (int)$processedImage->getProperty('width') ?: (int)$width;
             if (isset($srcset[$actualWidth])) {
                 continue;
             }
