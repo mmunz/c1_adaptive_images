@@ -12,3 +12,8 @@ codeception.* export-ignore
 .Build/** export-ignore
 Tests export-ignore
 Tests/** export-ignore
+
+AGENTS.md export-ignore
+fractor.php export-ignore
+phpunit.xml.dist export-ignore
+rector.php export-ignore

@@ -133,3 +133,51 @@ jobs:
           path: Tests/Acceptance/_output/
           if-no-files-found: ignore
           retention-days: 3
+
+  # Builds the extension package on every push, so that problems show up before a release.
+  # The package is only uploaded to TER if a version tag (e.g. v2.0.1) is pushed and all other jobs were successful.
+  publish:
+    if: github.event_name == 'push'
+    needs: [lint, build_doc, tests]
+    runs-on: ubuntu-24.04
+    name: Build package and publish tags to TER
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+      - name: Set up PHP Version
+        uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # v2
+        with:
+          php-version: 8.4
+          coverage: none
+          tools: composer:v2
+      - name: Get version and compare it with the tag
+        run: |
+          version="$(jq -er '.extra["typo3/cms"].version' composer.json)"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in composer.json"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Install tailor
+        run: composer create-project --no-dev --no-progress typo3/tailor:2.1.0 "$RUNNER_TEMP/tailor"
+      - name: Build package
+        run: |
+          # Files marked with export-ignore in .gitattributes are not included.
+          # The prefix is needed, tailor expects either files or one wrapping directory at the top level.
+          git archive --format=zip --prefix=c1_adaptive_images/ -o "$RUNNER_TEMP/source.zip" HEAD
+          "$RUNNER_TEMP/tailor/bin/tailor" create-artefact "$VERSION" --artefact="$RUNNER_TEMP/source.zip"
+          unzip -l "tailor-version-artefact/c1_adaptive_images_$VERSION.zip"
+      - name: Upload package as build artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ter-package
+          path: tailor-version-artefact/*.zip
+      - name: Publish to TER
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+        env:
+          TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/tailor/bin/tailor" ter:publish "$VERSION" \
+            --artefact="tailor-version-artefact/c1_adaptive_images_$VERSION.zip" \
+            --comment "Release $VERSION, see https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/Documentation/ChangeLog/Index.rst"
